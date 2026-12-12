@@ -9,19 +9,37 @@
 
 #import <AdventOfCode2026/AdventOfCode2026.h>
 
+void day1(void) {
+  NSBundle *bundle = [NSBundle bundleForClass:[Day01 class]];
+  NSURL *dataFileUrl = [bundle URLForResource:@"01" withExtension:@"txt"];
+  NSString *inputFileString =
+      [NSString stringWithContentsOfURL:dataFileUrl
+                               encoding:NSUTF8StringEncoding
+                                  error:nil];
+
+  Day01 *day1 = [[Day01 alloc] init];
+  NSArray *input = [day1 parseInput:inputFileString];
+  NSLog(@"Part 1: %d", [day1 part1:input]);
+  NSLog(@"Part 2: %d", [day1 part2:input]);
+}
+
+void day2(void) {
+  NSBundle *bundle = [NSBundle bundleForClass:[Day02 class]];
+  NSURL *dataFileUrl = [bundle URLForResource:@"02" withExtension:@"txt"];
+  NSString *input = [[NSString stringWithContentsOfURL:dataFileUrl
+                                              encoding:NSUTF8StringEncoding
+                                                 error:nil]
+      stringByTrimmingCharactersInSet:[NSCharacterSet
+                                          whitespaceAndNewlineCharacterSet]];
+
+  Day02 *day2 = [[Day02 alloc] init];
+  NSLog(@"Part 1: %d", [day2 part1:input]);
+  NSLog(@"Part 2: %d", [day2 part2:input]);
+}
+
 int main(int argc, const char *argv[]) {
   @autoreleasepool {
-    NSBundle *bundle = [NSBundle bundleForClass:[Day01 class]];
-    NSURL *dataFileUrl = [bundle URLForResource:@"01" withExtension:@"txt"];
-    NSString *inputFileString =
-        [NSString stringWithContentsOfURL:dataFileUrl
-                                 encoding:NSUTF8StringEncoding
-                                    error:nil];
-
-    Day01 *day1 = [[Day01 alloc] init];
-    NSArray *input = [day1 parseInput:inputFileString];
-    NSLog(@"Part 1: %d", [day1 part1:input]);
-    NSLog(@"Part 2: %d", [day1 part2:input]);
+    day2();
   }
   return EXIT_SUCCESS;
 }

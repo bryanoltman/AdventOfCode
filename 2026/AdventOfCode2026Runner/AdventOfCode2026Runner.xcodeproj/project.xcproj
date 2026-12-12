@@ -15,13 +15,16 @@
     {
       "kind": "folder",
       "path": "AdventOfCode2026",
-      "target-membership": [ "AdventOfCode2026" ],
+      "target-membership": [
+        "AdventOfCode2026",
+      ],
       "membership-exceptions": [
         {
           "target": "AdventOfCode2026",
           "public-headers": [
             "AdventOfCode2026.h",
             "Day01.h",
+            "Day02.h",
           ],
         },
       ],
