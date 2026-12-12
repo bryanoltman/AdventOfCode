@@ -37,15 +37,52 @@
 }
 
 - (int)part2:(NSString *)input {
-  NSMutableArray *inputCharacters = [[NSMutableArray alloc] init];
+  char *colors = "roygbv";
+
+  NSMutableDictionary *inputCharCounts = [[NSMutableDictionary alloc] init];
+  for (int i = 0; i < strlen(colors); i++) {
+    char c[2] = {colors[i], '\0'};
+    NSString *nsChar = [NSString stringWithUTF8String:c];
+    inputCharCounts[nsChar] = @0;
+  }
+
   [input
       enumerateSubstringsInRange:NSMakeRange(0, input.length)
                          options:NSStringEnumerationByComposedCharacterSequences
                       usingBlock:^(NSString *substring, NSRange substringRange,
                                    NSRange enclosingRange, BOOL *stop) {
-                        [inputCharacters addObject:substring];
+                        inputCharCounts[substring] =
+                            @([inputCharCounts[substring] intValue] + 1);
                       }];
-  return 0;
+  NSUInteger charsProcessed = 0;
+  int lastLocation = 0;
+  int totalTraveled = 0;
+  while (charsProcessed < input.length) {
+    int candidateLocation = lastLocation;
+    unsigned long interCharDistance = strlen(colors);
+    while (true) {
+      if (candidateLocation < 0) {
+        candidateLocation += strlen(colors);
+      }
+
+      char candChar[2] = {colors[candidateLocation], '\0'};
+      NSString *nsCandChar = [NSString stringWithUTF8String:candChar];
+      NSNumber *count = inputCharCounts[nsCandChar];
+      if (count.intValue > 0) {
+        inputCharCounts[nsCandChar] = @(count.intValue - 1);
+        lastLocation = candidateLocation;
+        break;
+      } else {
+        --interCharDistance;
+        --candidateLocation;
+      }
+    }
+
+    totalTraveled += interCharDistance;
+    ++charsProcessed;
+  }
+
+  return totalTraveled;
 }
 
 @end

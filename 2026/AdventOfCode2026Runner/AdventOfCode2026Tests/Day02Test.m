@@ -26,6 +26,10 @@
 
 - (void)testPart2 {
   Day02 *day2 = [[Day02 alloc] init];
+  XCTAssertEqual([day2 part2:@"rybryb"], 32);
+  XCTAssertEqual([day2 part2:@"vrvbvg"], 33);
+  XCTAssertEqual([day2 part2:@"groovyyoyo"], 55);
+  XCTAssertEqual([day2 part2:@"roygbvroygbvroygbv"], 103);
 }
 
 @end
