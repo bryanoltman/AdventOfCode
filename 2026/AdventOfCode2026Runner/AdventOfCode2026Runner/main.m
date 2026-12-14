@@ -53,10 +53,23 @@ void day3(void) {
   NSLog(@"Part 2: %d", [day3 part2:grid]);
 }
 
+void day4(void) {
+  NSBundle *bundle = [NSBundle bundleForClass:[Day03 class]];
+  NSURL *dataFileUrl = [bundle URLForResource:@"03" withExtension:@"txt"];
+  NSString *input = [[NSString stringWithContentsOfURL:dataFileUrl
+                                              encoding:NSUTF8StringEncoding
+                                                 error:nil]
+      stringByTrimmingCharactersInSet:[NSCharacterSet
+                                          whitespaceAndNewlineCharacterSet]];
+
+  Day04 *day4 = [[Day04 alloc] init];
+  NSLog(@"Part 1: %d", [day4 part1:input]);
+  NSLog(@"Part 2: %d", [day4 part2:input]);
+}
 
 int main(int argc, const char *argv[]) {
   @autoreleasepool {
-    day3();
+    day4();
   }
   return EXIT_SUCCESS;
 }
