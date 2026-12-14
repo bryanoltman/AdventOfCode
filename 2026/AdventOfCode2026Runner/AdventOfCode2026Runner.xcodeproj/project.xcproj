@@ -25,6 +25,8 @@
             "AdventOfCode2026.h",
             "Day01.h",
             "Day02.h",
+            "Day03.h",
+            "util/Grid.h",
           ],
         },
       ],

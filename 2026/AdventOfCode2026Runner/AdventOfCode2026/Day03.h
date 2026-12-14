@@ -7,9 +7,14 @@
 
 #import <Foundation/Foundation.h>
 
+#import <AdventOfCode2026/Grid.h>
+
 NS_ASSUME_NONNULL_BEGIN
 
 @interface Day03 : NSObject
+
+- (int)part1:(Grid *)input;
+- (int)part2:(Grid *)input;
 
 @end
 
