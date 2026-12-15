@@ -17,7 +17,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (NSUInteger)width;
 
 - (BOOL)containsPoint:(CGPoint)point;
-- (NSString *)valueAtPoint:(CGPoint)point;
+- (nullable NSString *)valueAtPoint:(CGPoint)point;
 
 @end
 

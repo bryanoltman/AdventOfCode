@@ -55,7 +55,7 @@ void day3(void) {
 
 void day4(void) {
   NSBundle *bundle = [NSBundle bundleForClass:[Day03 class]];
-  NSURL *dataFileUrl = [bundle URLForResource:@"03" withExtension:@"txt"];
+  NSURL *dataFileUrl = [bundle URLForResource:@"04" withExtension:@"txt"];
   NSString *input = [[NSString stringWithContentsOfURL:dataFileUrl
                                               encoding:NSUTF8StringEncoding
                                                  error:nil]
