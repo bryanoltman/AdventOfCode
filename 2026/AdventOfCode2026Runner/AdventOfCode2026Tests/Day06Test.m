@@ -6,6 +6,7 @@
 //
 
 #import <XCTest/XCTest.h>
+#import <AdventOfCode2026/AdventOfCode2026.h>
 
 @interface Day06Test : XCTestCase
 
@@ -14,6 +15,15 @@
 @implementation Day06Test
 
 - (void)testPart1 {
+  NSString *input = @"7-8\n"
+                     "6-9,8\n"
+                     "1-4,6\n"
+                     "5-7,6,2\n"
+                     "9-2,4\n"
+                     "3-1\n"
+                     "8-3\n";
+  Day06 *day6 = [[Day06 alloc] init];
+  XCTAssertEqual([day6 part1:input], 6);
 }
 
 - (void)testPart2 {
