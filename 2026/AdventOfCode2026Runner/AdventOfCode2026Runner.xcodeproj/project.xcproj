@@ -28,6 +28,7 @@
             "Day03.h",
             "Day04.h",
             "Day05.h",
+            "Day06.h",
             "util/Grid.h",
           ],
         },

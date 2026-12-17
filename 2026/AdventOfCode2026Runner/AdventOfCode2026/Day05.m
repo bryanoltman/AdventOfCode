@@ -116,6 +116,8 @@ typedef NSString * (^MicrowaveOp)(NSString *, BOOL *);
 }
 
 - (int)part2:(NSString *)input {
+  // TODO: find sum of all possible numbers representable through any combo of button presses.
+  // This will likely involve a large restructure of state (number + isOctal) and memoization that will prevent us from trying combinations that we've already tried. That sounds like a lot of work and not a lot of fun, so tabling this for now.
   return 0;
 }
 
