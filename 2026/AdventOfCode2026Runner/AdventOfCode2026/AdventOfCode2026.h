@@ -19,3 +19,4 @@ FOUNDATION_EXPORT const unsigned char AdventOfCode2026VersionString[];
 #import <AdventOfCode2026/Day04.h>
 #import <AdventOfCode2026/Day05.h>
 #import <AdventOfCode2026/Day06.h>
+#import <AdventOfCode2026/Day07.h>
