@@ -35,4 +35,18 @@
   return inputCharacters;
 }
 
+- (NSString *)reversed {
+  NSMutableString *reversed = [NSMutableString new];
+  [self
+      enumerateSubstringsInRange:NSMakeRange(0, [self length])
+                         options:NSStringEnumerationReverse |
+                                 NSStringEnumerationByComposedCharacterSequences
+                      usingBlock:^(NSString *substring, NSRange substringRange,
+                                   NSRange enclosingRange, BOOL *stop) {
+                        [reversed appendString:substring];
+                      }];
+
+  return reversed;
+}
+
 @end

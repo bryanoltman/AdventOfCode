@@ -13,6 +13,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (NSArray<NSString *> *)lines;
 - (NSArray<NSString *> *)characters;
+- (NSString *)reversed;
 
 @end
 

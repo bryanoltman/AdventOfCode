@@ -99,8 +99,8 @@ void day7(void) {
   NSBundle *bundle = [NSBundle bundleForClass:[Day07 class]];
   NSURL *dataFileUrl = [bundle URLForResource:@"07" withExtension:@"txt"];
   NSString *inputStr = [[NSString stringWithContentsOfURL:dataFileUrl
-                                              encoding:NSUTF8StringEncoding
-                                                 error:nil]
+                                                 encoding:NSUTF8StringEncoding
+                                                    error:nil]
       stringByTrimmingCharactersInSet:[NSCharacterSet
                                           whitespaceAndNewlineCharacterSet]];
 
@@ -110,10 +110,16 @@ void day7(void) {
   NSLog(@"Part 2: %@", [day7 part2:input]);
 }
 
+void day8(void) {
+  Day08 *day8 = [[Day08 alloc] init];
+  NSLog(@"Part 1: %@", [day8 part1WithSeed:@"gwcsktvn"
+                             passwordStart:1573
+                            passwordLength:16]);
+}
 
 int main(int argc, const char *argv[]) {
   @autoreleasepool {
-    day7();
+    day8();
   }
   return EXIT_SUCCESS;
 }
