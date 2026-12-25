@@ -115,6 +115,9 @@ void day8(void) {
   NSLog(@"Part 1: %@", [day8 part1WithSeed:@"gwcsktvn"
                              passwordStart:1573
                             passwordLength:16]);
+  NSLog(@"Part 2: %@", [day8 part2WithSeed:@"gwcsktvn"
+                             passwordStart:1573
+                            passwordLength:16]);
 }
 
 int main(int argc, const char *argv[]) {

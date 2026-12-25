@@ -22,4 +22,12 @@
   XCTAssertEqualObjects(result, @"dceacbed");
 }
 
+- (void)testPart2 {
+  Day08 *day8 = [[Day08 alloc] init];
+  NSString *result = [day8 part2WithSeed:@"abcde"
+                           passwordStart:60
+                          passwordLength:8];
+  XCTAssertEqualObjects(result, @"edebcaac");
+}
+
 @end

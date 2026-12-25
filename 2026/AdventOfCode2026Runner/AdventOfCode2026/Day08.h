@@ -14,6 +14,9 @@ NS_ASSUME_NONNULL_BEGIN
 - (NSString *)part1WithSeed:(NSString *)seed
               passwordStart:(NSUInteger)passwordStart
              passwordLength:(NSUInteger)passwordLength;
+- (NSString *)part2WithSeed:(NSString *)seed
+              passwordStart:(NSUInteger)passwordStart
+             passwordLength:(NSUInteger)passwordLength;
 
 @end
 
