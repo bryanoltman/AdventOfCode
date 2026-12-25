@@ -120,9 +120,24 @@ void day8(void) {
                             passwordLength:16]);
 }
 
+void day9(void) {
+  NSBundle *bundle = [NSBundle bundleForClass:[Day09 class]];
+  NSURL *dataFileUrl = [bundle URLForResource:@"09" withExtension:@"txt"];
+  NSString *inputStr = [[NSString stringWithContentsOfURL:dataFileUrl
+                                                 encoding:NSUTF8StringEncoding
+                                                    error:nil]
+      stringByTrimmingCharactersInSet:[NSCharacterSet
+                                          whitespaceAndNewlineCharacterSet]];
+
+  Day09 *day9 = [[Day09 alloc] init];
+  NSLog(@"Part 1: %d", [day9 part1:inputStr]);
+  NSLog(@"Part 2: %d", [day9 part2:inputStr]);
+
+}
+
 int main(int argc, const char *argv[]) {
   @autoreleasepool {
-    day8();
+    day9();
   }
   return EXIT_SUCCESS;
 }
