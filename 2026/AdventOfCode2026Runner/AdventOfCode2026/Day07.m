@@ -276,64 +276,147 @@
   return ret;
 }
 
-- (Coordinate *)part1:(NSArray<LocationDescriptor *> *)input {
-  NSMutableSet *unmatchedDescriptors = [NSMutableSet setWithArray:input];
-  NSMutableDictionary *locations = [[NSMutableDictionary alloc] init];
-  int iterations = 0;
-  while (unmatchedDescriptors.count > 0) {
-    NSLog(@"Starting iteration %d with %lu unmatched", iterations++,
-          (unsigned long)unmatchedDescriptors.count);
-    NSMutableSet *nextUnmatchedDescriptors = [[NSMutableSet alloc] init];
-    for (LocationDescriptor *d in unmatchedDescriptors) {
-      // First fill in exact matches
-      if ([d isKindOfClass:[DirectLocationDescriptor class]]) {
-        DirectLocationDescriptor *directDesc = (DirectLocationDescriptor *)d;
-        locations[directDesc.name] = directDesc.location;
-        continue;
-      }
-
-      // Next do relatives
-      if ([d isKindOfClass:[RelativeLocationDescriptor class]]) {
-        RelativeLocationDescriptor *relativeDesc =
-            (RelativeLocationDescriptor *)d;
-        if ([locations objectForKey:relativeDesc.relativeToName]) {
-          Coordinate *otherCoord = locations[relativeDesc.relativeToName];
-          Coordinate *newCoord = [otherCoord adding:relativeDesc.offset];
-          locations[relativeDesc.name] = newCoord;
-          continue;
-        }
-      }
-
-      if ([d isKindOfClass:[BetweenLocationDescriptor class]]) {
-        BetweenLocationDescriptor *betweenDesc = (BetweenLocationDescriptor *)d;
-        Coordinate *otherCoordA = locations[betweenDesc.firstRelativeToName];
-        Coordinate *otherCoordB = locations[betweenDesc.secondRelativeToName];
-        if (otherCoordA && otherCoordB) {
-          NSInteger middleX = MIN(otherCoordA.x, otherCoordB.x) +
-                              (ABS(otherCoordA.x - otherCoordB.x) / 2);
-          NSInteger middleY = MIN(otherCoordA.y, otherCoordB.y) +
-                              (ABS(otherCoordA.y - otherCoordB.y) / 2);
-          locations[betweenDesc.name] = [Coordinate x:middleX y:middleY];
-          continue;
-        }
-      }
-
-      [nextUnmatchedDescriptors addObject:d];
+- (Coordinate *)findCoordsOf:(NSString *)name in:(NSArray *)descriptors {
+  NSMutableDictionary<NSString *, NSNumber *> *colForName =
+      [NSMutableDictionary dictionary];
+  void (^registerName)(NSString *) = ^(NSString *n) {
+    if (!colForName[n]) {
+      colForName[n] = @(colForName.count);
     }
+  };
 
-    if (locations[@"SHOVEL"]) {
-      break;
+  for (LocationDescriptor *d in descriptors) {
+    registerName(d.name);
+    if ([d isKindOfClass:[RelativeLocationDescriptor class]]) {
+      registerName(((RelativeLocationDescriptor *)d).relativeToName);
+    } else if ([d isKindOfClass:[BetweenLocationDescriptor class]]) {
+      BetweenLocationDescriptor *b = (BetweenLocationDescriptor *)d;
+      registerName(b.firstRelativeToName);
+      registerName(b.secondRelativeToName);
     }
-
-    unmatchedDescriptors = nextUnmatchedDescriptors;
   }
 
-  NSLog(@"%@", locations);
-  return locations[@"SHOVEL"];
+  NSUInteger numRows = descriptors.count;
+  NSUInteger numVars = colForName.count;
+  NSUInteger numCols = numVars + 2; // col numVars = rhsX, col numVars+1 = rhsY
+  double *m = calloc(numRows * numCols, sizeof(double)); // zero-initialized
+
+  for (int i = 0; i < descriptors.count; i++) {
+    LocationDescriptor *d = descriptors[i];
+    if ([d isKindOfClass:[DirectLocationDescriptor class]]) {
+      DirectLocationDescriptor *directDesc = (DirectLocationDescriptor *)d;
+      m[i * numCols + colForName[d.name].unsignedIntegerValue] = 1.0;
+      m[i * numCols + numVars] = directDesc.location.x;
+      m[i * numCols + numVars + 1] = directDesc.location.y;
+    } else if ([d isKindOfClass:[RelativeLocationDescriptor class]]) {
+      RelativeLocationDescriptor *relDesc = (RelativeLocationDescriptor *)d;
+      m[i * numCols + colForName[relDesc.name].unsignedIntegerValue] += 1.0;
+      m[i * numCols +
+        colForName[relDesc.relativeToName].unsignedIntegerValue] -= 1.0;
+      m[i * numCols + numVars] = relDesc.offset.x;
+      m[i * numCols + numVars + 1] = relDesc.offset.y;
+    } else if ([d isKindOfClass:[BetweenLocationDescriptor class]]) {
+      BetweenLocationDescriptor *betweenDesc = (BetweenLocationDescriptor *)d;
+      m[i * numCols + colForName[betweenDesc.name].unsignedIntegerValue] += 2.0;
+      m[i * numCols +
+        colForName[betweenDesc.firstRelativeToName].unsignedIntegerValue] -=
+          1.0;
+      m[i * numCols +
+        colForName[betweenDesc.secondRelativeToName].unsignedIntegerValue] -=
+          1.0;
+    }
+  }
+
+  const double eps = 1e-9;
+  NSUInteger pivotRow = 0;
+
+  for (NSUInteger col = 0; col < numVars && pivotRow < numRows; col++) {
+    // 1. Find the largest-magnitude entry in this column at or below pivotRow
+    NSUInteger bestRow = pivotRow;
+    double bestVal = fabs(m[pivotRow * numCols + col]);
+    for (NSUInteger r = pivotRow + 1; r < numRows; r++) {
+      double val = fabs(m[r * numCols + col]);
+      if (val > bestVal) {
+        bestVal = val;
+        bestRow = r;
+      }
+    }
+
+    // Free variable column — skip without advancing pivotRow
+    if (bestVal < eps) {
+      continue;
+    }
+
+    // 2. Swap bestRow into pivotRow
+    if (bestRow != pivotRow) {
+      for (NSUInteger c = col; c < numCols; c++) {
+        double tmp = m[pivotRow * numCols + c];
+        m[pivotRow * numCols + c] = m[bestRow * numCols + c];
+        m[bestRow * numCols + c] = tmp;
+      }
+    }
+
+    // 3. Normalize pivotRow so the pivot entry becomes 1.0
+    double pivotVal = m[pivotRow * numCols + col];
+    for (NSUInteger c = col; c < numCols; c++) {
+      m[pivotRow * numCols + c] /= pivotVal;
+    }
+
+    // 4. Eliminate this column from every other row
+    for (NSUInteger r = 0; r < numRows; r++) {
+      if (r == pivotRow) {
+        continue;
+      }
+      double factor = m[r * numCols + col];
+      if (fabs(factor) < eps) {
+        continue;
+      }
+      for (NSUInteger c = col; c < numCols; c++) {
+        m[r * numCols + c] -= factor * m[pivotRow * numCols + c];
+      }
+    }
+
+    pivotRow++;
+  }
+
+  // Read out the solved coordinate for `name`
+  Coordinate *result = nil;
+  NSNumber *targetColNum = colForName[name];
+  if (targetColNum) {
+    NSUInteger targetCol = targetColNum.unsignedIntegerValue;
+    for (NSUInteger r = 0; r < pivotRow; r++) {
+      if (fabs(m[r * numCols + targetCol] - 1.0) < eps) {
+        BOOL isIsolated = YES;
+        for (NSUInteger c = 0; c < numVars; c++) {
+          if (c != targetCol && fabs(m[r * numCols + c]) > eps) {
+            isIsolated = NO;
+            break;
+          }
+        }
+        if (isIsolated) {
+          NSInteger x = llround(m[r * numCols + numVars]);
+          NSInteger y = llround(m[r * numCols + numVars + 1]);
+          result = [Coordinate x:x y:y];
+        }
+        break;
+      }
+    }
+  }
+
+  free(m);
+  return result;
 }
 
-- (Coordinate *)part2:(NSString *)input {
-  return [Coordinate x:0 y:0];
+- (Coordinate *)part1:(NSArray<LocationDescriptor *> *)input {
+  return [self findCoordsOf:@"SHOVEL" in:input];
+}
+
+- (Coordinate *)part2ForTest:(NSArray<LocationDescriptor *> *)input {
+  return [self findCoordsOf:@"G" in:input];
+}
+
+- (Coordinate *)part2:(NSArray<LocationDescriptor *> *)input {
+  return [self findCoordsOf:@"X" in:input];
 }
 
 @end

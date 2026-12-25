@@ -76,6 +76,8 @@ NS_ASSUME_NONNULL_BEGIN
 - (NSArray<LocationDescriptor *> *)parseInput:(NSString *)input;
 - (Coordinate *)part1:(NSArray<LocationDescriptor *> *)input;
 - (Coordinate *)part2:(NSArray<LocationDescriptor *> *)input;
+// Test input has "G" instead of "X"
+- (Coordinate *)part2ForTest:(NSArray<LocationDescriptor *> *)input;
 
 @end
 
