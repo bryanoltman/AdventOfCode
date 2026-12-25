@@ -24,7 +24,6 @@
   case 'J':
     return 13;
   default:
-    NSLog(@"unrecognized char %c", c);
     return 0;
   }
 }
@@ -54,7 +53,15 @@
 }
 
 - (int)part1:(NSString *)input {
-  Grid *grid = [[Grid alloc] initWithString:input];
+  // # is an obstruction; no traces can pass through this tile.
+  // . is a damaged trace. A trace clearly was supposed to be here, but you
+  //   can't tell what shape it needs to be.
+  // | is a vertical trace. It connects to the tiles above and below it.
+  // - is a horizontal trace. It connects to its left and right.
+  // F connects to the tile below it and the tile to the right.
+  // 7 connects to the tile below it and the tile to the left.
+  // L connects to the tile above it and the tile to the right.
+  // J connects to the tile above it and the tile to the left.
 
   return 0;
 }
